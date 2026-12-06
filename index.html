@@ -189,7 +189,7 @@
     <div class="videoBox">
       <div class="videoFrame"><div id="ytPlayer"></div></div>
       <div class="videoBar">
-        <span class="videoNote">▶ 누르면 규칙 설명 장면(1:46)부터 재생돼요 · 영상: 디글 공식 채널</span>
+        <span class="videoNote">▶ 재생을 누르면 규칙 설명 장면(1:46)부터 나와요 · 영상: 디글 공식 채널</span>
         <a class="videoLink" href="https://www.youtube.com/watch?v=SnHpPGLOF4Y&t=106s" target="_blank" rel="noopener" title="유튜브 새 창에서 크게 보기">유튜브에서 보기 ↗</a>
       </div>
     </div>
@@ -697,44 +697,23 @@ document.addEventListener('keydown', e=>{
 });
 
 /* ================= 설명 영상 (유튜브 공식 임베드) ================= */
-// 정지 화면은 1:48 제목 장면, 재생을 누르면 1:46 규칙 설명부터
-const YT_ID='SnHpPGLOF4Y', YT_START=106, YT_POSTER=108;
-let ytPlayer=null, ytStage=0;      // 0: 정지 화면 준비 중, 1: 정지 화면, 2: 재생
-function fallbackVideo(){
-  if (ytPlayer || !$('ytPlayer') || $('ytPlayer').tagName==='IFRAME') return;
-  $('ytPlayer').outerHTML = `<iframe id="ytPlayer" src="https://www.youtube-nocookie.com/embed/${YT_ID}?start=${YT_START}&rel=0"
+// 처음 펼칠 때 플레이어를 넣음. 자동 재생 없음 → 재생을 직접 눌러야 시작(1:46부터)
+const YT_ID='SnHpPGLOF4Y', YT_START=106;
+function loadVideo(){
+  const box=$('ytPlayer');
+  if (!box || box.tagName==='IFRAME') return;
+  box.outerHTML = `<iframe id="ytPlayer" src="https://www.youtube-nocookie.com/embed/${YT_ID}?start=${YT_START}&rel=0"
     title="결! 합! 규칙 설명 영상" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
 }
-window.onYouTubeIframeAPIReady = () => {
-  ytPlayer = new YT.Player('ytPlayer', {
-    videoId: YT_ID, host: 'https://www.youtube-nocookie.com',
-    playerVars: { start: YT_POSTER, autoplay: 1, mute: 1, rel: 0, playsinline: 1 },
-    events: {
-      onReady: e => { e.target.mute(); e.target.playVideo(); },
-      onStateChange: e => {
-        if (e.data !== YT.PlayerState.PLAYING) return;
-        if (ytStage===0){ e.target.pauseVideo(); ytStage=1; }                         // 1:48에서 멈춰 제목 장면을 보여 줌
-        else if (ytStage===1){ ytStage=2; e.target.unMute(); e.target.seekTo(YT_START,true); }  // 직접 재생하면 1:46부터 소리 켜고
-      }
-    }
-  });
-};
-let ytLoaded=false;
-function loadVideo(){                 // 처음 펼칠 때만 유튜브를 불러옴
-  if (ytLoaded) return; ytLoaded=true;
-  const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api';
-  s.onerror=fallbackVideo; document.head.appendChild(s);
-  setTimeout(()=>{ if(!ytPlayer) fallbackVideo(); }, 6000);
+function stopVideo(){              // 접거나 게임을 시작하면 영상 멈춤
+  const f=$('ytPlayer');
+  if (f && f.tagName==='IFRAME') f.src = f.src;
 }
 $('videoToggle').onclick = () => {
   const open = $('videoWrap').classList.toggle('open');
   $('videoToggle').setAttribute('aria-expanded', open);
   if (open) loadVideo(); else stopVideo();
 };
-function stopVideo(){
-  try{ if (ytPlayer?.pauseVideo) ytPlayer.pauseVideo(); }catch(e){}
-  const f=$('ytPlayer'); if (f && f.tagName==='IFRAME' && !ytPlayer) f.src=f.src;
-}
 
 /* ================= 인트로 ================= */
 (function intro(){
