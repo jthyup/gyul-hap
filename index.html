@@ -4,6 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>결! 합!</title>
+<script data-visit="daily">
+// 방문 통계 · 앱 코드와 오늘 첫 방문 여부만 보냅니다.
+(function () {
+  if (location.origin !== 'https://jthyup.github.io' || window.top !== window.self) return;
+  const app = 'gyul-hap';
+  const marker = 'webapps.visitDay.' + app;
+  const day = new Date(Date.now() + 32400000).toISOString().slice(0, 10);
+  let flag = 'x';
+  try {
+    if (localStorage.getItem(marker) === day) flag = '0';
+    else { localStorage.setItem(marker, day); flag = '1'; }
+  } catch (_) {}
+  try {
+    fetch('https://script.google.com/macros/s/AKfycbwq8pvlROUkCB3asi0UHsEmHmn8yJ4CjTAwVN1h3V0uhTgCYheWX498G4smT03p6HdX/exec', {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+      keepalive: true, body: app + ':' + flag
+    }).catch(function () {});
+  } catch (_) {}
+})();
+</script>
+
 <style>
   /* 던파 연단된 칼날 Bold © (주)넥슨코리아 — 원본 폰트 파일을 그대로 사용 (FONT-LICENSE.txt 참고) */
   @font-face{font-family:'ForgedBlade';font-weight:400 900;font-display:swap;src:url('DNFForgedBlade-Bold.otf') format('opentype')}
